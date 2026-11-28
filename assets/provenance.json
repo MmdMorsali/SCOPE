@@ -1,0 +1,226 @@
+{
+  "editedExamples": [
+    {
+      "id": "qwen",
+      "editor": "Qwen-Image-Edit",
+      "dataset": "GEdit-Bench",
+      "task": "Subject replacement",
+      "prompt": "Change the character into a male.",
+      "boxes": [
+        [
+          175,
+          200,
+          380,
+          729
+        ]
+      ],
+      "featuredMethod": "scope_vtp",
+      "archive": "qwen_selected_cases.zip",
+      "sourceCase": "qwen/subject-replace/003_7d77aa04a9f6d4d1b9fb3e95",
+      "caseId": "7d77aa04a9f6d4d1b9fb3e95",
+      "benchmarkTask": "subject-replace",
+      "inputSize": [
+        480,
+        576
+      ],
+      "outputSizes": {
+        "vanilla": [
+          928,
+          1120
+        ],
+        "regione": [
+          928,
+          1120
+        ],
+        "scope": [
+          928,
+          1120
+        ],
+        "scope_vtp": [
+          928,
+          1120
+        ],
+        "teacache": [
+          928,
+          1120
+        ],
+        "ras": [
+          928,
+          1120
+        ]
+      },
+      "selectedUpload": "003_7d77aa04a9f6d4d1b9fb3e95.zip"
+    },
+    {
+      "id": "step1x",
+      "editor": "Step1X-Edit",
+      "dataset": "GEdit-Bench",
+      "task": "Candle lighting",
+      "prompt": "Light the candle to enhance the candlelight.",
+      "boxes": [
+        [
+          366,
+          500,
+          391,
+          573
+        ],
+        [
+          482,
+          486,
+          506,
+          560
+        ],
+        [
+          536,
+          512,
+          567,
+          589
+        ]
+      ],
+      "archive": "step1x_selected_cases.zip",
+      "sourceCase": "step1x/subject-add/018_09dc3b1e2ab5d5d6710d1e90",
+      "caseId": "09dc3b1e2ab5d5d6710d1e90",
+      "benchmarkTask": "subject-add",
+      "inputSize": [
+        480,
+        576
+      ],
+      "outputSizes": {
+        "vanilla": [
+          928,
+          1120
+        ],
+        "regione": [
+          928,
+          1120
+        ],
+        "scope": [
+          928,
+          1120
+        ],
+        "scope_vtp": [
+          928,
+          1120
+        ],
+        "teacache": [
+          928,
+          1120
+        ],
+        "ras": [
+          928,
+          1120
+        ]
+      },
+      "selectedUpload": null
+    },
+    {
+      "id": "flux",
+      "editor": "FLUX.1 Kontext",
+      "dataset": "KontextBench",
+      "task": "Local instruction",
+      "prompt": "the dog is now facing the camera and dancing",
+      "boxes": [
+        [
+          370,
+          497,
+          680,
+          930
+        ]
+      ],
+      "archive": "flux_selected_cases.zip",
+      "sourceCase": "flux/iel/013_46a4cb4697fc6178d612f79c",
+      "caseId": "46a4cb4697fc6178d612f79c",
+      "benchmarkTask": "iel",
+      "inputSize": [
+        1120,
+        1440
+      ],
+      "outputSizes": {
+        "vanilla": [
+          880,
+          1184
+        ],
+        "regione": [
+          880,
+          1184
+        ],
+        "scope": [
+          880,
+          1184
+        ],
+        "teacache": [
+          880,
+          1184
+        ],
+        "ras": [
+          880,
+          1184
+        ]
+      },
+      "selectedUpload": "013_46a4cb4697fc6178d612f79c.zip"
+    }
+  ],
+  "localizationExample": {
+    "dataset": "KontextBench",
+    "caseId": "kontext/0212",
+    "prompt": "the outside now shows a beach and the ocean",
+    "plans": {
+      "qwen_base": {
+        "boxes": [
+          [
+            277.0,
+            288.0,
+            472.0,
+            617.0
+          ]
+        ],
+        "global": false
+      },
+      "replan": {
+        "boxes": [
+          [
+            0.0,
+            226.5625,
+            462.1848739495798,
+            668.5267857142857
+          ]
+        ],
+        "global": true
+      },
+      "scope": {
+        "boxes": [
+          [
+            0.0,
+            235.0,
+            195.0,
+            670.0
+          ],
+          [
+            275.0,
+            290.0,
+            475.0,
+            615.0
+          ]
+        ],
+        "global": false
+      }
+    }
+  },
+  "editingBenchmarkSource": "Submitted manuscript, Table 1",
+  "plannerBenchmarkSource": "Submitted manuscript, Table 3",
+  "film": {
+    "example": "qwen",
+    "method": "scope_vtp",
+    "sourceAndOutput": "saved",
+    "sourceOutputSha256": "d1747a9ffb369f54e7b38548dd2cadef4c9c1d71a786ccd9a5bfd9705b4cd726",
+    "noiseAndIntermediateFrames": "schematic"
+  },
+  "heroComparison": {
+    "example": "flux",
+    "left": [
+      "input",
+      "vanilla"
+    ],
+    "right": "scope"
+  }
+}
