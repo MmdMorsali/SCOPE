@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101e1b">
+  <meta name="description" content="SCOPE predicts where to edit before denoising, then directs computation to that region. Explore saved image edits, planner predictions, and benchmark results.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SCOPE — Support-Conditioned Planning for Efficient Image Editing">
+  <meta property="og:description" content="Compute where the edit is. A research project for faster instruction-based image editing.">
+  <!-- Add the final canonical URL and an absolute og:image URL at publication. See README.md. -->
+  <meta name="twitter:card" content="summary_large_image">
+  <title>SCOPE — Support-Conditioned Planning for Efficient Image Editing</title>
+  <link rel="icon" href="assets/scope-mark.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/open-sans-extrabold.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="site-config.js" defer></script>
+  <script src="assets/cases.js" defer></script>
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header" id="top">
+    <div class="wrap nav-row">
+      <a class="brand" href="#top" aria-label="SCOPE project home">
+        <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true">
+          <path d="M4 13V4h9m10 0h9v9m0 10v9h-9m-10 0H4v-9" fill="none" stroke="currentColor" stroke-width="2.5"/>
+          <path d="M12 12h12v12H12z" fill="currentColor"/>
+        </svg>
+        <span>SCOPE</span>
+      </a>
+      <nav class="nav-links" aria-label="Project sections">
+        <a href="#demo">Demo</a>
+        <a href="#method">Method</a>
+        <a href="#results">Results</a>
+      </nav>
+      <a class="release-link" href="#release" data-nav-code>
+        <span class="release-dot" aria-hidden="true"></span><span>Code coming soon</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="content">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow hero-eyebrow"><span class="short-rule"></span> Image editing research</p>
+          <h1 id="hero-title">Compute where<br>the <em>edit</em> is.</h1>
+          <p class="paper-title"><strong>SCOPE</strong>: Support-Conditioned Planning for Efficient Image Editing</p>
+          <p class="hero-summary">Predict the edit region before denoising, then concentrate computation where the image needs to change.</p>
+          <p class="authors" data-authors hidden></p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#demo">Explore the demo</a>
+            <a class="button button-outline film-link" href="#film">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6.4 4.2 9.4 5.8-9.4 5.8z" fill="currentColor"/></svg>
+              Watch the film
+            </a>
+            <a class="button button-outline" data-hero-paper hidden>Read the paper</a>
+          </div>
+        </div>
+        <figure class="hero-figure">
+          <div class="hero-frame">
+            <div class="compare" id="hero-compare" data-left="input" style="--split: 34%;">
+              <picture class="compare-image source-image compare-input">
+                <source media="(max-width: 640px)" srcset="assets/examples/flux/input-small.webp">
+                <img src="assets/examples/flux/input.webp" alt="A dog facing away in an illustrated woodland of reeds, trees, and an orange sun." width="933" height="1200" fetchpriority="high">
+              </picture>
+              <picture class="compare-image source-image compare-dense">
+                <source media="(max-width: 640px)" srcset="assets/examples/flux/vanilla-small.webp">
+                <img src="assets/examples/flux/vanilla.webp" alt="The same-seed dense FLUX.1 Kontext output, showing the dog facing the camera and dancing." width="880" height="1184" decoding="async">
+              </picture>
+              <picture class="compare-image edited-image">
+                <source media="(max-width: 640px)" srcset="assets/examples/flux/scope-small.webp">
+                <img src="assets/examples/flux/scope.webp" alt="The saved SCOPE result: the dog faces the camera and dances in the same illustrated setting." width="880" height="1184" fetchpriority="high">
+              </picture>
+              <svg class="hero-roi roi-overlay" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+                <rect class="roi-shadow" x="370" y="497" width="310" height="433"/>
+                <rect class="roi-box" x="370" y="497" width="310" height="433"/>
+              </svg>
+              <span class="image-chip compare-source-label" id="hero-left-label">Input</span>
+              <span class="image-chip compare-output-label">SCOPE output</span>
+              <span class="image-chip compare-plan-label">Saved ROI on input</span>
+              <div class="split-gutter" aria-hidden="true">
+                <span>
+                  <svg viewBox="0 0 32 18"><path d="m12 5-4 4 4 4m8-8 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+              </div>
+              <input class="compare-range js-only" id="hero-range" type="range" min="1" max="99" value="34" step="1" aria-label="Comparison divider">
+            </div>
+          </div>
+          <figcaption class="hero-caption">
+            <div>
+              <p class="eyebrow">FLUX.1 Kontext <span aria-hidden="true">/</span> KontextBench</p>
+              <p class="instruction">“the dog is now facing the camera and dancing”</p>
+              <p class="hero-comparison-note">The pose changes while the woodland setting remains. Switch to the dense output to compare the surrounding artwork.</p>
+            </div>
+            <div class="hero-compare-actions js-only">
+              <button class="roi-button" type="button" id="hero-baseline" aria-controls="hero-compare" aria-pressed="false">
+                <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                  <rect x="2.75" y="4" width="14.5" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                  <path d="M10 4.75v10.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                </svg>
+                <span>Compare to dense</span>
+              </button>
+              <button class="roi-button" type="button" id="hero-roi" aria-controls="hero-compare" aria-pressed="false">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 7V2.5H7m6 0h4.5V7m0 6v4.5H13m-6 0H2.5V13" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+                <span>Show ROI</span>
+              </button>
+            </div>
+          </figcaption>
+        </figure>
+      </div>
+      <div class="wrap headline-results" aria-label="End-to-end speedup versus dense editing">
+        <div class="headline-stat">
+          <strong>3.27<span>×</span></strong>
+          <div><b>Step1X-Edit</b><span>SCOPE + VTP</span></div>
+        </div>
+        <div class="headline-stat">
+          <strong>3.02<span>×</span></strong>
+          <div><b>Qwen-Image-Edit</b><span>SCOPE + VTP</span></div>
+        </div>
+        <div class="headline-stat">
+          <strong>2.65<span>×</span></strong>
+          <div><b>FLUX.1 Kontext</b><span>SCOPE</span></div>
+        </div>
+        <p class="headline-note">Measured end-to-end speedups over dense editing, including planning and fallbacks.</p>
+      </div>
+    </section>
+
+    <section class="section section-demo" id="demo" aria-labelledby="demo-title">
+      <div class="wrap">
+        <div class="section-intro">
+          <p class="eyebrow"><span class="short-rule"></span> Matched benchmark examples</p>
+          <h2 id="demo-title">Inspect the edit.</h2>
+          <p>Pick an editor and compare its saved outputs. Within each case, every method starts with the same source, instruction, editor checkpoint, and seed.</p>
+        </div>
+        <div class="demo-shell">
+          <div class="example-tabs js-only" role="tablist" aria-label="Benchmark examples">
+            <button type="button" role="tab" id="tab-qwen" aria-controls="example-panel" aria-selected="true" data-example="qwen">Qwen-Image-Edit</button>
+            <button type="button" role="tab" id="tab-step1x" aria-controls="example-panel" aria-selected="false" tabindex="-1" data-example="step1x">Step1X-Edit</button>
+            <button type="button" role="tab" id="tab-flux" aria-controls="example-panel" aria-selected="false" tabindex="-1" data-example="flux">FLUX.1 Kontext</button>
+          </div>
+          <div class="example-panel" id="example-panel" role="tabpanel" aria-labelledby="tab-qwen" tabindex="0">
+            <div class="prompt-line">
+              <div>
+                <p class="eyebrow" id="demo-category">GEdit-Bench <span aria-hidden="true">/</span> Subject replacement</p>
+                <p class="demo-prompt" id="demo-prompt">“Change the character into a male.”</p>
+              </div>
+            </div>
+            <div class="example-images">
+              <figure class="example-view">
+                <figcaption class="image-toolbar">
+                  <span>Source image</span>
+                  <button type="button" class="roi-button js-only" id="demo-roi-btn" aria-pressed="true" aria-controls="demo-roi">
+                    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 7V2.5H7m6 0h4.5V7m0 6v4.5H13m-6 0H2.5V13" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+                    <span>Hide ROI</span>
+                  </button>
+                </figcaption>
+                <div class="example-frame portrait" id="demo-source">
+                  <div class="full-frame" style="--im-aspect: .8333333">
+                    <img src="assets/examples/qwen/input.webp" alt="An illustrated character under an orange umbrella in the rain." width="480" height="576" loading="lazy" decoding="async">
+                    <svg id="demo-roi" class="roi-overlay" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+                      <rect class="roi-shadow" x="175" y="200" width="205" height="529"/>
+                      <rect class="roi-box" x="175" y="200" width="205" height="529"/>
+                    </svg>
+                  </div>
+                </div>
+              </figure>
+              <figure class="example-view">
+                <figcaption class="image-toolbar">
+                  <label for="demo-method">Edited output</label>
+                  <div class="select-wrap js-only">
+                    <select id="demo-method" aria-label="Method for edited output">
+                      <option value="scope">SCOPE</option>
+                      <option value="scope_vtp" selected>SCOPE + VTP</option>
+                      <option value="vanilla">Vanilla (dense)</option>
+                      <option value="regione">RegionE</option>
+                      <option value="teacache">TeaCache</option>
+                      <option value="ras">RAS</option>
+                    </select>
+                    <svg viewBox="0 0 12 10" aria-hidden="true"><path d="m2 3 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                  </div>
+                </figcaption>
+                <div class="example-frame portrait" id="demo-output">
+                  <div class="full-frame" style="--im-aspect: .8285714">
+                    <img src="assets/examples/qwen/scope_vtp.webp" alt="The saved SCOPE + VTP edit of the character under the orange umbrella." width="928" height="1120" loading="lazy" decoding="async">
+                  </div>
+                </div>
+              </figure>
+            </div>
+            <p class="demo-note" id="demo-note" aria-live="polite">SCOPE + VTP prunes visual conditioning tokens while protecting the ROI. The red outline is the saved planner prediction.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-method" id="method" aria-labelledby="method-title">
+      <div class="wrap">
+        <div class="section-intro">
+          <p class="eyebrow"><span class="short-rule"></span> How it works</p>
+          <h2 id="method-title">Plan early.<br class="small-screen"> Denoise locally.</h2>
+          <p>A compact vision-language planner turns an instruction and source image into edit support. The editor uses that plan to schedule its existing denoising computation.</p>
+        </div>
+        <div class="method-grid">
+          <figure class="method-film" id="film">
+            <video controls playsinline preload="none" width="1440" height="810"
+              poster="assets/scope-film-poster.webp" aria-label="SCOPE in motion: an illustrated Qwen edit and denoising schedule"
+              aria-describedby="film-caption">
+              <source src="assets/scope-in-motion.mp4" type="video/mp4">
+              <track kind="captions" src="assets/scope-in-motion.vtt" srclang="en" label="English">
+              <a href="assets/scope-in-motion.mp4">Download the method film</a>
+            </video>
+            <figcaption id="film-caption"><strong>Find the edit. Compute there.</strong> The edit region updates step by step; the background advances along straight segments between full-context passes. The noise and paths are schematic. The final image is the saved Qwen SCOPE + VTP result.</figcaption>
+            <details class="transcript">
+              <summary>Read film transcript</summary>
+              <ol>
+                <li>The source is an illustration of a character under an umbrella. The instruction is “Change the character into a male.”</li>
+                <li>Before denoising, the planner boxes the character and the scheduler receives a token mask.</li>
+                <li>At steps 1 and 2, the full noisy canvas receives denoising updates. On regional steps, edited tokens issue transformer queries. Unedited tokens skip those queries and advance using cached velocity.</li>
+                <li>Steps 6 and 18 refresh full context and re-estimate the velocity. Matched crops compare the last regional state at step 26 with both full-context smoothing passes at steps 27 and 28.</li>
+                <li>A wipe and a matched close-up reveal the saved SCOPE + VTP output. The changing noise shown along the way illustrates the schedule; it was not recorded during inference.</li>
+              </ol>
+            </details>
+          </figure>
+          <ol class="method-steps">
+            <li>
+              <span class="method-icon" aria-hidden="true"><svg viewBox="0 0 30 30"><path d="M3 10V3h7m10 0h7v7m0 10v7h-7m-10 0H3v-7" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="10" y="10" width="10" height="10" fill="currentColor"/></svg></span>
+              <div><h3>Predict edit support</h3><p>A Qwen3-VL-4B planner is fine-tuned with box supervision and a coverage-aware localization reward.</p></div>
+            </li>
+            <li>
+              <span class="method-icon" aria-hidden="true"><svg viewBox="0 0 30 30"><path d="M3 3h24v24H3zM11 3v24m8-24v24M3 11h24M3 19h24" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 12h6v6h-6z" fill="currentColor"/></svg></span>
+              <div><h3>Update regional tokens</h3><p>After two dense steps, tokens inside the support keep issuing transformer queries. Outside tokens skip those queries and advance using their cached velocity.</p></div>
+            </li>
+            <li>
+              <span class="method-icon" aria-hidden="true"><svg viewBox="0 0 30 30"><path d="M5 12a10 10 0 0 1 17-4l3 4M25 5v7h-7M25 18a10 10 0 0 1-17 4l-3-4M5 25v-7h7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span>
+              <div><h3>Refresh full context</h3><p>Two intermediate refreshes limit transport drift. Optional visual token pruning (VTP) protects conditioning tokens in the predicted region.</p></div>
+            </li>
+          </ol>
+        </div>
+        <figure class="paper-method" id="paper-method">
+          <div class="paper-method-header">
+            <div>
+              <p class="eyebrow">From the paper</p>
+              <h3>Method overview</h3>
+            </div>
+            <a class="button button-outline" href="assets/figures/roi_method_final.pdf">Open original PDF</a>
+          </div>
+          <img class="paper-method-image" src="assets/figures/scope-method-small.webp"
+            srcset="assets/figures/scope-method-small.webp 1350w, assets/figures/scope-method.webp 2700w"
+            sizes="(max-width: 1400px) 92vw, 1312px" width="2700" height="1545" loading="lazy" decoding="async"
+            alt="SCOPE method overview. Top: the planner locates where the red hat should go on the cat, projects the region to the token grid, and guides regional editing. Bottom: supervision and reinforcement learning train the planner offline.">
+          <figcaption><strong>Top:</strong> The source image and instruction guide edit localization and regional denoising. <strong>Bottom:</strong> The planner learns to locate edit regions offline.</figcaption>
+        </figure>
+        <div class="schedule" id="denoising-schedule" data-mode="dense">
+          <div class="schedule-header">
+            <div><h3>28-step local schedule</h3><p>28 steps, six with full context</p></div>
+            <button type="button" class="button button-outline schedule-play js-only" id="schedule-play" aria-controls="schedule-anim">Play schedule</button>
+          </div>
+          <div class="schedule-steps" role="img" aria-label="Steps one and two run densely, steps six and eighteen refresh full context, and steps twenty-seven and twenty-eight run densely for final smoothing. Remaining steps run regionally.">
+            <i class="dense"></i><i class="dense"></i><i></i><i></i><i></i><i class="refresh"></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i class="refresh"></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i class="dense"></i><i class="dense"></i>
+          </div>
+          <div class="schedule-legend">
+            <span><i class="dense"></i> Dense start and finish</span>
+            <span><i class="refresh"></i> Full-context refresh</span>
+            <span><i></i> Regional step</span>
+          </div>
+          <div class="schedule-anim js-only" id="schedule-anim">
+            <div class="schedule-readout">
+              <label for="schedule-range">Inspect a step</label>
+              <output id="step-counter" for="schedule-range">Step 01 / 28</output>
+            </div>
+            <input class="schedule-range" id="schedule-range" type="range" min="1" max="28" value="1" step="1">
+            <div class="token-lanes">
+              <div class="token-lane">
+                <p class="eyebrow">Inside ROI</p>
+                <p id="inside-state">Update with full context</p>
+                <div aria-hidden="true" class="lane-motion"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              </div>
+              <div class="token-lane">
+                <p class="eyebrow">Outside ROI</p>
+                <p id="outside-state">Update with full context</p>
+                <div aria-hidden="true" class="lane-motion"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              </div>
+            </div>
+          </div>
+          <p class="route-note">Global edits, invalid plans, and predicted regions covering at least 90% of the image before dilation use native RegionE.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-planner" id="localization" aria-labelledby="planner-title">
+      <div class="wrap">
+        <div class="section-intro inline-intro">
+          <div>
+            <p class="eyebrow"><span class="short-rule"></span> Planner localization</p>
+            <h2 id="planner-title">Find both windows.</h2>
+          </div>
+          <p>When an edit spans separate objects, the planner must cover each target without sweeping in unrelated content. This selected case shows how the three planners draw that boundary.</p>
+        </div>
+        <div class="planner-prompt"><span class="eyebrow">KontextBench instruction</span><p>“the outside now shows a beach and the ocean”</p></div>
+        <div class="planner-grid">
+          <figure class="planner-case">
+            <div class="planner-image">
+              <img src="assets/planner/windows.webp" alt="Source room with two windows; untuned Qwen marks only the right window." loading="lazy" decoding="async">
+              <svg class="roi-overlay" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+                <rect class="roi-shadow" x="277" y="288" width="195" height="329"/>
+                <rect class="roi-box" x="277" y="288" width="195" height="329"/>
+              </svg>
+            </div>
+            <figcaption><strong>Untuned Qwen3-VL-4B</strong><span>Marks one window.</span></figcaption>
+          </figure>
+          <figure class="planner-case">
+            <div class="planner-image">
+              <img src="assets/planner/windows.webp" alt="Source room; RePlan returns one region spanning both windows and the wall between them, plus a global instruction." loading="lazy" decoding="async">
+              <svg class="roi-overlay" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+                <rect class="roi-global" x="9" y="12" width="982" height="976"/>
+                <rect class="roi-shadow" x="0" y="226.5625" width="462.184874" height="441.964286"/>
+                <rect class="roi-box" x="0" y="226.5625" width="462.184874" height="441.964286"/>
+              </svg>
+            </div>
+            <figcaption><strong>RePlan</strong><span>Marks both in one box and returns a global instruction.</span></figcaption>
+          </figure>
+          <figure class="planner-case planner-featured">
+            <div class="planner-image">
+              <img src="assets/planner/windows.webp" alt="Source room; SCOPE marks the two window openings with separate boxes, leaving the wall between them out." loading="lazy" decoding="async">
+              <svg class="roi-overlay" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+                <rect class="roi-shadow" x="0" y="235" width="195" height="435"/>
+                <rect class="roi-shadow" x="275" y="290" width="200" height="325"/>
+                <rect class="roi-box" x="0" y="235" width="195" height="435"/>
+                <rect class="roi-box" x="275" y="290" width="200" height="325"/>
+              </svg>
+            </div>
+            <figcaption><strong>SCOPE planner</strong><span>Boxes the two openings separately.</span></figcaption>
+          </figure>
+        </div>
+        <p class="planner-note">Red outlines show saved local boxes. The slate outline denotes RePlan’s global instruction. These are planner predictions on the source image.</p>
+        <div class="planner-results">
+          <div>
+            <p class="eyebrow">Separate held-out evaluation</p>
+            <h3>More accurate edit support</h3>
+            <p>Source-macro union IoU on 1,100 local examples. Higher is better.</p>
+          </div>
+          <dl class="iou-values">
+            <div><dt>Untuned Qwen</dt><dd>0.485</dd></div>
+            <div><dt>Native RePlan</dt><dd>0.536</dd></div>
+            <div class="iou-highlight"><dt>SCOPE</dt><dd>0.732</dd></div>
+          </dl>
+        </div>
+        <p class="planner-note">Planner p95 latency: 1.18 s for SCOPE and 6.04 s for native RePlan.</p>
+      </div>
+    </section>
+
+    <section class="section section-results" id="results" aria-labelledby="results-title">
+      <div class="wrap">
+        <div class="section-intro">
+          <p class="eyebrow"><span class="short-rule"></span> Full benchmark results</p>
+          <h2 id="results-title">Faster across three editors.</h2>
+          <p>Mean latency on all benchmark requests, including planner time and fallbacks. The same dense editor is the reference in each comparison.</p>
+        </div>
+        <div class="results-grid">
+          <div class="chart" aria-label="End-to-end editing latency">
+            <div class="chart-tools">
+              <fieldset class="chart-switch js-only">
+                <legend class="sr-only">SCOPE benchmark configuration</legend>
+                <label><input type="radio" name="chart-mode" value="scope" checked><span>Full conditioning</span></label>
+                <label><input type="radio" name="chart-mode" value="vtp"><span>With VTP</span></label>
+              </fieldset>
+              <span class="chart-unit">Mean latency (s)</span>
+            </div>
+            <div class="bar-legend">
+              <span><i></i> Vanilla</span><span><i class="green"></i> <span id="chart-variant">SCOPE</span></span>
+            </div>
+            <div class="chart-group" data-chart="step1x">
+              <div class="chart-group-title"><h3>Step1X-Edit</h3><span class="speed-value">3.15×</span></div>
+              <div class="bar-row"><div class="bar-track" aria-hidden="true"><span class="bar" style="--bar: 60.6%;"></span></div><span><span class="sr-only">Vanilla, </span>66.66</span></div>
+              <div class="bar-row"><div class="bar-track" aria-hidden="true"><span class="bar green" style="--bar: 19.22%;"></span></div><span><span class="sr-only">SCOPE, </span><span class="scope-latency">21.14</span></span></div>
+            </div>
+            <div class="chart-group" data-chart="qwen">
+              <div class="chart-group-title"><h3>Qwen-Image-Edit</h3><span class="speed-value">2.96×</span></div>
+              <div class="bar-row"><div class="bar-track" aria-hidden="true"><span class="bar" style="--bar: 99.15%;"></span></div><span><span class="sr-only">Vanilla, </span>109.06</span></div>
+              <div class="bar-row"><div class="bar-track" aria-hidden="true"><span class="bar green" style="--bar: 33.49%;"></span></div><span><span class="sr-only">SCOPE, </span><span class="scope-latency">36.84</span></span></div>
+            </div>
+            <div class="chart-group" data-chart="flux">
+              <div class="chart-group-title"><h3>FLUX.1 Kontext</h3><span class="speed-value">2.65×</span></div>
+              <div class="bar-row"><div class="bar-track" aria-hidden="true"><span class="bar" style="--bar: 29.85%;"></span></div><span><span class="sr-only">Vanilla, </span>32.84</span></div>
+              <div class="bar-row"><div class="bar-track" aria-hidden="true"><span class="bar green" style="--bar: 11.27%;"></span></div><span><span class="sr-only">SCOPE, </span><span class="scope-latency">12.40</span></span></div>
+            </div>
+            <p class="chart-note" id="chart-note" aria-live="polite">SCOPE with full conditioning on all three editors.</p>
+          </div>
+          <aside class="benchmark-context" aria-label="How to interpret these results">
+            <p class="eyebrow">Editing quality</p>
+            <p class="context-number">≤0.06<span> G-O points</span></p>
+            <p>With full conditioning, the overall contextual editing score stays within 0.06 points of the dense editor. Compared with native RegionE, PSNR to the dense outputs is 1.07–1.45 dB lower.</p>
+            <hr>
+            <p class="eyebrow">Fallback routing</p>
+            <dl class="fallback-stats">
+              <div><dt>GEdit-Bench</dt><dd>191 / 606</dd></div>
+              <div><dt>KontextBench</dt><dd>537 / 1,026</dd></div>
+            </dl>
+            <p>Large predicted regions account for 454 of the 537 KontextBench fallbacks, limiting the gain over native RegionE.</p>
+          </aside>
+        </div>
+        <details class="benchmark-table">
+          <summary>See baseline timings and overall editing scores</summary>
+          <p class="table-note">Time in seconds, lower is better. G-O is the overall contextual editing score, higher is better.</p>
+          <div class="table-scroll" role="region" aria-label="Benchmark comparison table" tabindex="0">
+            <table>
+              <caption class="sr-only">Mean end-to-end latency and G-O for all evaluated methods</caption>
+              <thead>
+                <tr><th scope="col" rowspan="2">Method</th><th scope="colgroup" colspan="2">Step1X-Edit</th><th scope="colgroup" colspan="2">Qwen-Image-Edit</th><th scope="colgroup" colspan="2">FLUX.1 Kontext</th></tr>
+                <tr><th scope="col">Time</th><th scope="col">G-O</th><th scope="col">Time</th><th scope="col">G-O</th><th scope="col">Time</th><th scope="col">G-O</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Vanilla</th><td>66.66</td><td>6.13</td><td>109.06</td><td>6.30</td><td>32.84</td><td>5.93</td></tr>
+                <tr><th scope="row">TeaCache</th><td>28.76</td><td>6.03</td><td>53.46</td><td>6.16</td><td>13.86</td><td>5.74</td></tr>
+                <tr><th scope="row">RAS</th><td>39.16</td><td>5.88</td><td>73.69</td><td>6.13</td><td>18.35</td><td>5.70</td></tr>
+                <tr><th scope="row">RegionE</th><td>27.51</td><td>6.09</td><td>50.73</td><td>6.27</td><td>13.45</td><td>5.77</td></tr>
+                <tr class="table-scope"><th scope="row">SCOPE</th><td>21.14</td><td>6.07</td><td>36.84</td><td>6.26</td><td>12.40</td><td>5.89</td></tr>
+                <tr class="table-scope"><th scope="row">SCOPE + VTP</th><td>20.38</td><td>6.06</td><td>36.12</td><td>6.25</td><td>–</td><td>–</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+        <p class="benchmark-footnote">GEdit-Bench English: 606 pairs per editor. KontextBench: 1,026 pairs. Timings use three NVIDIA RTX 4090 GPUs with BF16, batch size one, and 28 sampling steps.</p>
+      </div>
+    </section>
+
+    <section class="section section-release" id="release" aria-labelledby="release-title">
+      <div class="wrap release-grid">
+        <div>
+          <p class="eyebrow"><span class="short-rule"></span> Project release</p>
+          <h2 id="release-title">Paper and code.</h2>
+          <p>The paper and implementation will be linked here when they’re available.</p>
+        </div>
+        <div class="release-resources">
+          <div class="resource-row" data-resource="paper">
+            <div><strong>Paper</strong><span>arXiv preprint</span></div>
+            <span class="resource-status">Coming soon</span>
+            <a class="button resource-button" hidden>Read the paper</a>
+          </div>
+          <div class="resource-row" data-resource="code">
+            <div><strong>Code</strong><span>Implementation and reproduction scripts</span></div>
+            <span class="resource-status">Coming soon</span>
+            <a class="button resource-button" hidden>View the code</a>
+          </div>
+          <div class="resource-row" data-resource="demo" hidden>
+            <div><strong>Live demo</strong><span>Run your own edits</span></div>
+            <a class="button resource-button">Open the demo</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <span><strong>SCOPE</strong> <span class="footer-separator" aria-hidden="true">/</span> Support-Conditioned Planning for Efficient Image Editing</span>
+      <a href="#top">Back to top</a>
+    </div>
+  </footer>
+</body>
+</html>
