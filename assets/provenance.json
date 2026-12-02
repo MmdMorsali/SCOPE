@@ -1,0 +1,117 @@
+{
+  "manuscript": "SCOPE: Support-Conditioned Planning for Efficient Image Editing",
+  "hero": {
+    "example": "flux",
+    "editor": "FLUX.1 Kontext",
+    "dataset": "KontextBench",
+    "caseId": "46a4cb4697fc6178d612f79c",
+    "prompt": "the dog is now facing the camera and dancing",
+    "roiOnInput1000": [
+      [
+        370,
+        497,
+        680,
+        930
+      ]
+    ],
+    "output": "scope",
+    "comparisonReferences": [
+      "input",
+      "vanilla"
+    ]
+  },
+  "qualitativeExamples": [
+    {
+      "editor": "Qwen-Image-Edit",
+      "dataset": "GEdit-Bench",
+      "caseId": "7d77aa04a9f6d4d1b9fb3e95",
+      "prompt": "Change the character into a male.",
+      "outputs": [
+        "vanilla",
+        "scope_vtp"
+      ]
+    },
+    {
+      "editor": "Step1X-Edit",
+      "dataset": "GEdit-Bench",
+      "caseId": "09dc3b1e2ab5d5d6710d1e90",
+      "prompt": "Light the candle to enhance the candlelight.",
+      "outputs": [
+        "vanilla",
+        "scope_vtp"
+      ]
+    },
+    {
+      "editor": "FLUX.1 Kontext",
+      "dataset": "KontextBench",
+      "prompt": "add a dog riding a bike on the dirt path",
+      "source": "Supplementary manuscript, imgs/supp_qual_flux.pdf, second local instruction case",
+      "outputs": [
+        "vanilla",
+        "scope"
+      ]
+    }
+  ],
+  "localizationExample": {
+    "dataset": "KontextBench",
+    "caseId": "kontext/0212",
+    "prompt": "the outside now shows a beach and the ocean",
+    "plans": {
+      "qwen_base": {
+        "boxes": [
+          [
+            277.0,
+            288.0,
+            472.0,
+            617.0
+          ]
+        ],
+        "global": false
+      },
+      "replan": {
+        "boxes": [
+          [
+            0.0,
+            226.5625,
+            462.1848739495798,
+            668.5267857142857
+          ]
+        ],
+        "global": true
+      },
+      "scope": {
+        "boxes": [
+          [
+            0.0,
+            235.0,
+            195.0,
+            670.0
+          ],
+          [
+            275.0,
+            290.0,
+            475.0,
+            615.0
+          ]
+        ],
+        "global": false
+      }
+    }
+  },
+  "benchmarks": {
+    "editing": "Manuscript table tab:editing_benchmark",
+    "planner": "Manuscript table tab:planner_results",
+    "routing": "Manuscript table tab:fallback_routing"
+  },
+  "figures": {
+    "method": "Manuscript figure imgs/roi_method_final.pdf",
+    "refreshComparison": "Manuscript figure imgs/roi_matched_outputs.pdf"
+  },
+  "film": {
+    "example": "qwen",
+    "method": "scope_vtp",
+    "sourceAndOutput": "saved",
+    "sourceOutputSha256": "d1747a9ffb369f54e7b38548dd2cadef4c9c1d71a786ccd9a5bfd9705b4cd726",
+    "noiseAndIntermediateFrames": "schematic"
+  }
+}
